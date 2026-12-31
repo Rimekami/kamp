@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Kamp Odak Eklentisi — Tarayıcı & Gizli Pencere Kurulumu</title>
+<style>
+  body { margin: 0; padding: 40px 20px; background: #0D0E11; color: #E4E6EB; font-family: 'Segoe UI', Inter, system-ui, sans-serif; }
+  .card { max-width: 720px; margin: 0 auto; background: #16181E; border: 1px solid #252830; border-radius: 14px; padding: 32px; }
+  h1 { margin: 0 0 10px 0; font-size: 24px; }
+  h3 { margin: 18px 0 6px 0; font-size: 15px; color: #E4E6EB; }
+  p, li { color: #8B90A0; line-height: 1.6; font-size: 14px; }
+  strong { color: #E4E6EB; }
+  .status-box { margin: 20px 0; padding: 16px 18px; border-radius: 10px; font-weight: 700; font-size: 15px; }
+  .missing { background: #2A1013; border: 1px solid #C0392B; color: #FFD2CE; }
+  .ready { background: #132A1E; border: 1px solid #2E8B57; color: #C2F2D6; }
+  code { background: #0D0E11; border: 1px solid #252830; padding: 2px 7px; border-radius: 5px; color: #E4E6EB; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Kamp — Tarayıcı Eklentisi Kurulum Kontrolü</h1>
+    <p>Gizli sekme (Incognito / InPrivate / Private Window) kaçamağını tamamen kapatmak için tarayıcınızda <strong>Gizli Modda Çalıştır</strong> iznini açmanız zorunludur.</p>
+
+    <div id="incogStatus" class="status-box missing">Gizli pencere izni kontrol ediliyor...</div>
+
+    <h3>Chrome / Brave / Opera / Vivaldi İçin:</h3>
+    <ol>
+      <li>Adres çubuğuna <code>chrome://extensions</code> (Brave için <code>brave://extensions</code>, Opera için <code>opera://extensions</code>) yazın.</li>
+      <li><strong>Kamp — Odak & Dikkat Dağıtıcı Kalkanı</strong> kartındaki <strong>Detaylar (Details)</strong> butonuna tıklayın.</li>
+      <li>Aşağıdaki <strong>"Gizli modda izin ver (Allow in Incognito)"</strong> anahtarını açık konuma getirin.</li>
+    </ol>
+
+    <h3>Microsoft Edge İçin:</h3>
+    <ol>
+      <li>Adres çubuğuna <code>edge://extensions</code> yazın → Eklentinin altındaki <strong>Ayrıntılar</strong> bağlantısına tıklayın.</li>
+      <li><strong>"InPrivate modunda izin ver"</strong> seçeneğini işaretleyin.</li>
+    </ol>
+
+    <h3>Mozilla Firefox İçin:</h3>
+    <ol>
+      <li>Adres çubuğuna <code>about:addons</code> yazın → Eklentiye tıklayın.</li>
+      <li><strong>"Gizli pencerelerde çalışmasına izin ver"</strong> satırında <strong>"İzin ver"</strong> seçeneğini işaretleyin.</li>
+    </ol>
+
+    <p style="margin-top:20px;">
+      <strong>Akıllı Çoklu Tarayıcı Koruması:</strong> STUDY modundayken yalnızca bu eklentinin aktif olarak çalıştığı tarayıcı(lar)a izin verilir; eklentisiz açılan diğer tüm tarayıcılar otomatik kapatılır. Eklenti devre dışı bırakılırsa 15 saniye içinde masaüstünde kırmızı uyarı açılır ve ders sayacı durur.
+    </p>
+  </div>
+  <script src="onboarding.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kamp — Dikkat Dağıtıcı Engellendi</title>
+<style>
+  :root {
+    --bg: #0D0E11; --card: #16181E; --border: #252830;
+    --text: #E4E6EB; --muted: #8B90A0; --emerald: #2E8B57; --crimson: #C0392B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--text); font-family: 'Segoe UI', Inter, system-ui, sans-serif; padding: 24px;
+  }
+  .card {
+    max-width: 620px; width: 100%; background: var(--card);
+    border: 1px solid var(--crimson); border-radius: 14px; padding: 36px; text-align: center;
+  }
+  .badge {
+    display: inline-block; background: var(--crimson); color: #fff;
+    padding: 6px 14px; border-radius: 6px; font-weight: 800; font-size: 12px; letter-spacing: 0.8px; margin-bottom: 16px;
+  }
+  h1 { margin: 0 0 10px 0; font-size: 26px; }
+  p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 8px 0; }
+  .timer { font-family: 'Consolas', monospace; font-size: 46px; font-weight: 800; margin: 20px 0 8px 0; color: var(--text); }
+  .subject {
+    display: inline-block; background: #192E24; border: 1px solid var(--emerald);
+    color: #fff; padding: 8px 18px; border-radius: 20px; font-weight: 700; font-size: 14px; margin-bottom: 18px;
+  }
+  .detail-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-size: 12px; color: var(--muted); word-break: break-all; margin-top: 14px;
+  }
+  .allowed-links { margin-top: 22px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    background: #1E222D; color: var(--text); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .btn:hover { border-color: var(--emerald); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge" id="campBadge">ODAK DERS MODU AKTİF • İHLAL KAYDEDİLDİ</div>
+    <h1>Bu Sayfa Ders Bloğu Sırasında Yasaklı</h1>
+    <p>Derin odak bloğundasın. Bu girişim masaüstü kamp panosuna ihlal olarak bildirildi.</p>
+    <div class="timer" id="remTimer">--:--</div>
+    <div class="subject" id="subjLabel">Aktif Ders: Yükleniyor...</div>
+    <div class="detail-box">
+      <div id="reasonText">Engel Nedeni: Kara Liste</div>
+      <div id="blockedUrlText" style="margin-top:4px;opacity:0.75;"></div>
+    </div>
+    <div class="allowed-links">
+      <a class="btn" href="https://gemini.google.com">Gemini (Serbest)</a>
+      <a class="btn" href="https://web.whatsapp.com">WhatsApp Web (Ders Notları)</a>
+      <a class="btn" href="https://scholar.google.com">Google Akademik</a>
+    </div>
+  </div>
+  <script src="blocked.js"></script>
+</body>
+</html>

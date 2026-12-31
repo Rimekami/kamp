@@ -1,0 +1,45 @@
+/*
+ * Kamp — STUDY Modunda YouTube Dikkat Dağıtıcı Gizleyici CSS
+ */
+
+ytd-reel-shelf-renderer,
+ytd-rich-shelf-renderer[is-shorts],
+ytd-shorts,
+ytm-shorts-lockup-view-model,
+ytm-shorts-lockup-view-model-v2,
+ytd-guide-entry-renderer a[title="Shorts"],
+ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+ytd-mini-guide-entry-renderer a[title="Shorts"],
+a[href^="/shorts"],
+yt-chip-cloud-chip-renderer:has(yt-formatted-string[title="Shorts"]) {
+  display: none !important;
+}
+
+ytd-watch-flexy #secondary,
+ytd-watch-flexy #related,
+ytd-watch-next-secondary-results-renderer,
+ytd-comments,
+#comments,
+.ytp-ce-element,
+.ytp-endscreen-content {
+  display: none !important;
+}
+
+ytd-browse[page-subtype="home"] ytd-rich-grid-renderer #contents {
+  display: none !important;
+}
+
+ytd-browse[page-subtype="home"] ytd-rich-grid-renderer::before {
+  content: "ODAK DERS MODU AKTİF — Yalnızca üstteki arama çubuğundan ders / konu anlatımı araması yapabilirsiniz.";
+  display: block;
+  margin: 48px auto;
+  max-width: 640px;
+  padding: 22px 28px;
+  background: #16181E;
+  color: #E4E6EB;
+  border: 1px solid #2E8B57;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}

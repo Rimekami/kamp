@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Kamp Odak Kalkanı</title>
+<style>
+  body { width: 350px; margin: 0; padding: 16px; background: #0D0E11; color: #E4E6EB; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; }
+  .card { background: #16181E; border: 1px solid #252830; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .title { font-weight: 800; font-size: 14px; }
+  .badge { padding: 4px 9px; border-radius: 6px; font-weight: 800; font-size: 11px; background: #252830; color: #fff; }
+  .timer { font-family: 'Consolas', monospace; font-size: 28px; font-weight: 800; margin: 10px 0 4px 0; }
+  .muted { color: #8B90A0; font-size: 12px; }
+  .warn { background: #281113; border: 1px solid #C0392B; border-radius: 8px; padding: 10px 12px; color: #FFD2CE; font-size: 12px; line-height: 1.4; }
+  .ok { background: #13281E; border: 1px solid #2E8B57; border-radius: 8px; padding: 8px 12px; color: #BCEAD0; font-size: 12px; }
+  .btn { display: block; width: 100%; margin-top: 8px; padding: 8px; background: #1E222C; color: #E4E6EB; border: 1px solid #252830; border-radius: 7px; cursor: pointer; font-weight: 700; text-align: center; }
+  .btn:hover { border-color: #2E8B57; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="row">
+      <span class="title" id="campTitle">KAMP ODAK</span>
+      <span class="badge" id="modeBadge">PRE_CAMP</span>
+    </div>
+    <div class="timer" id="timerText">--:--</div>
+    <div id="subjectText" style="font-weight:700;">Seçili Ders: —</div>
+    <div class="muted" id="apiText" style="margin-top:4px;">Masaüstü Bağlantısı: Kontrol ediliyor...</div>
+  </div>
+  <div id="incognitoBox" class="warn">Gizli pencere izni kontrol ediliyor...</div>
+  <button class="btn" id="guideBtn">Kurulum & Gizli Pencere Rehberini Aç</button>
+  <script src="popup.js"></script>
+</body>
+</html>

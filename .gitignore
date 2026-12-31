@@ -1,0 +1,27 @@
+# Python & Virtual Env
+__pycache__/
+*.py[cod]
+*$py.class
+desktop_app/.venv/
+.venv/
+venv/
+
+# Runtime User Data & Logs (Never commit personal study logs)
+desktop_app/data/
+desktop_app/reports/
+desktop_app/assets/*.wav
+camp_report_*.json
+camp_report_*.html
+.spotify_token_cache
+
+# Android / Gradle Build Caches (Keep prebuilt release APK tracked in android_app/releases/)
+android_app/.gradle/
+android_app/build/
+android_app/app/build/
+android_app/local.properties
+*.iml
+.idea/
+
+# OS Files
+.DS_Store
+Thumbs.db

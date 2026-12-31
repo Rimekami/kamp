@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sınav Haftası</string>
+    <string name="accessibility_service_label">Sınav Haftası Odak Kilidi</string>
+    <string name="accessibility_service_description">Sınav Haftası odak (STUDY) blokları sırasında telefon aramaları dışındaki dikkat dağıtıcı uygulamaları ve Ayarlar kaçamağını otomatik olarak engeller. Kişisel veri toplamaz.</string>
+    <string name="device_admin_description">Aktif ders bloğu sırasında odak uygulamasının kaldırılmasını önler. Kamp bittiğinde otomatik devre dışı bırakılır.</string>
+</resources>
