@@ -100,6 +100,15 @@ class HighFrictionSafeExitDialog(QDialog):
         self._hold_timer.setInterval(50)
         self._hold_timer.timeout.connect(self._on_hold_tick)
 
+        self._releasing_devices = False
+        self._release_started_ep: float = 0.0
+        self._both_acked_since_ep: float = 0.0
+        self._wait_for_phone = False
+        self._wait_for_ext = False
+        self._release_timer = QTimer(self)
+        self._release_timer.setInterval(100)
+        self._release_timer.timeout.connect(self._on_release_sync_tick)
+
         c = THEME_COLORS
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 22)
@@ -134,8 +143,8 @@ class HighFrictionSafeExitDialog(QDialog):
         layout.addWidget(self.status_lbl)
 
         btns = QHBoxLayout()
-        cancel_btn = QPushButton("İptal — Derse Dön")
-        cancel_btn.clicked.connect(self.reject)
+        self.cancel_btn = QPushButton("İptal — Derse Dön")
+        self.cancel_btn.clicked.connect(self.reject)
 
         self.hold_btn = QPushButton("20 SANİYE KESİNTİSİZ BASILI TUTUN")
         self.hold_btn.setObjectName("CrimsonBtn")
@@ -143,11 +152,13 @@ class HighFrictionSafeExitDialog(QDialog):
         self.hold_btn.pressed.connect(self._on_press_start)
         self.hold_btn.released.connect(self._on_press_release)
 
-        btns.addWidget(cancel_btn)
+        btns.addWidget(self.cancel_btn)
         btns.addWidget(self.hold_btn, 1)
         layout.addLayout(btns)
 
     def _on_press_start(self) -> None:
+        if self._releasing_devices:
+            return
         reason = self.reason_input.text().strip()
         if len(reason) < 10:
             self.status_lbl.setText("Önce en az 10 karakterlik geçerli bir gerekçe yazmalısınız!")
@@ -158,6 +169,8 @@ class HighFrictionSafeExitDialog(QDialog):
         self._hold_timer.start()
 
     def _on_press_release(self) -> None:
+        if self._releasing_devices:
+            return
         if self._hold_started_at is not None:
             self._hold_timer.stop()
             self._hold_started_at = None
@@ -166,7 +179,7 @@ class HighFrictionSafeExitDialog(QDialog):
             self.status_lbl.setText("Erken bırakıldı — 20 saniye sayacı sıfırlandı.")
 
     def _on_hold_tick(self) -> None:
-        if self._hold_started_at is None:
+        if self._hold_started_at is None or self._releasing_devices:
             return
         elapsed_ms = int((time.monotonic() - self._hold_started_at) * 1000)
         target_ms = SAFE_EXIT_HOLD_SECONDS * 1000
@@ -177,17 +190,67 @@ class HighFrictionSafeExitDialog(QDialog):
         if elapsed_ms >= target_ms:
             self._hold_timer.stop()
             self._hold_started_at = None
-            reason = self.reason_input.text().strip()
-            self.engine.db.log_violation(
-                source="SAFE_EXIT",
-                category="EMERGENCY_FORCE_EXIT",
-                detail=f"20 sn basılı tutmalı acil kurtarma kullanıldı. Gerekçe: {reason}",
-                camp_date=self.engine.active_camp_date,
-                block_index=self.engine.active_block_index,
-            )
-            self.engine.db.record_safe_exit(reason=reason, grace_seconds=45)
-            self.accept()
-            self._on_authorized_exit()
+            self._start_device_release_phase()
+
+    def _start_device_release_phase(self) -> None:
+        self._releasing_devices = True
+        now_before = time.time()
+        self._wait_for_phone = (now_before - self.engine.last_phone_poll_epoch) <= 30.0 or bool(
+            self.engine.last_phone_ip
+        )
+        self._wait_for_ext = (now_before - self.engine.last_firefox_heartbeat_epoch) <= 30.0
+
+        reason = self.reason_input.text().strip()
+        self._release_started_ep = self.engine.begin_safe_exit_release(reason)
+        self._both_acked_since_ep = 0.0
+
+        self.reason_input.setEnabled(False)
+        self.cancel_btn.setEnabled(False)
+        self.hold_btn.setEnabled(False)
+        self.hold_btn.setText("TELEFON VE WEB EKLENTİSİ SERBEST BIRAKILIYOR...")
+        self.hold_bar.setFormat("Kilit açma sinyali gönderiliyor...")
+        self._release_timer.start()
+        self._on_release_sync_tick()
+
+    def _on_release_sync_tick(self) -> None:
+        now_ep = time.time()
+        elapsed = now_ep - self._release_started_ep
+
+        phone_acked = self.engine.last_phone_poll_epoch >= self._release_started_ep
+        ext_acked = self.engine.last_firefox_heartbeat_epoch >= self._release_started_ep
+
+        p_txt = "✓ Açıldı" if phone_acked else ("⏳ Bekleniyor" if self._wait_for_phone else "Bağlı Değil")
+        e_txt = "✓ Açıldı" if ext_acked else ("⏳ Bekleniyor" if self._wait_for_ext else "Bağlı Değil")
+        self.status_lbl.setText(
+            f"Kapanış öncesi kilitler açılıyor: Telefon [{p_txt}]  •  Web Eklentisi [{e_txt}]"
+        )
+
+        phone_done = (not self._wait_for_phone) or phone_acked
+        ext_done = (not self._wait_for_ext) or ext_acked
+
+        phone_recently_live = (self._release_started_ep - self.engine.last_phone_poll_epoch) <= 15.0
+        if not phone_recently_live and elapsed >= 4.2:
+            phone_done = True
+
+        ext_recently_live = (self._release_started_ep - self.engine.last_firefox_heartbeat_epoch) <= 15.0
+        if not ext_recently_live and elapsed >= 3.2:
+            ext_done = True
+
+        if phone_done and ext_done:
+            if self._both_acked_since_ep <= 0.0:
+                self._both_acked_since_ep = now_ep
+            min_window = 0.6 if (phone_acked or ext_acked) else 3.6
+            if (now_ep - self._both_acked_since_ep) >= 0.6 and elapsed >= min_window:
+                self._finalize_safe_exit()
+                return
+
+        if elapsed >= 8.0:
+            self._finalize_safe_exit()
+
+    def _finalize_safe_exit(self) -> None:
+        self._release_timer.stop()
+        self.accept()
+        self._on_authorized_exit()
 
 
 class FirefoxHeartbeatAlertOverlay(QDialog):

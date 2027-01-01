@@ -169,6 +169,7 @@ async function pollDesktopStatus() {
       const prevMode = currentStatus.mode;
       currentStatus = {
         ...data,
+        block_end_epoch_ms: data.mode === "STUDY" ? (data.block_end_epoch_ms || 0) : 0,
         api_online: true,
         browser_slug: detectedBrowserSlug,
         incognito_allowed: incognitoAllowed,

@@ -112,6 +112,8 @@ def run_watchdog(initial_main_pid: int) -> None:
         now = datetime.now()
         if prof.configured and now >= prof.camp_end_dt and db.get_setting("camp_finished_processed", "0") == "1":
             break
+        if db.get_setting("safe_exit_latched", "0") == "1":
+            break
 
         if tracked_pid <= 0 or not _is_pid_running_main(tracked_pid):
             existing = _find_existing_main_pid()

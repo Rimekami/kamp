@@ -23,6 +23,12 @@
       extApi.storage.local.get(["campStatus"], (res) => {
         const st = res && res.campStatus;
         if (!st) return;
+        if (st.mode && st.mode !== "STUDY") {
+          if (blockedUrl && (blockedUrl.startsWith("http://") || blockedUrl.startsWith("https://"))) {
+            window.location.replace(blockedUrl);
+            return;
+          }
+        }
         document.getElementById("remTimer").textContent = fmt(st.remaining_seconds);
         if (st.selected_subject) {
           document.getElementById("subjLabel").textContent = `Aktif Ders: ${st.selected_subject}`;

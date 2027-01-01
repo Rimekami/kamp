@@ -520,10 +520,14 @@ class CampDatabase:
                     )
             return True, new_rem
 
-    def record_safe_exit(self, reason: str, grace_seconds: int = 30) -> None:
-        now_epoch = int(datetime.now().timestamp())
+    def record_safe_exit(self, reason: str, grace_seconds: int = 3600) -> None:
+        now = datetime.now()
+        now_epoch = int(now.timestamp())
+        self.set_setting("safe_exit_latched", "1")
+        self.set_setting("safe_exit_latched_date", now.date().isoformat())
+        self.set_setting("watchdog_active_mode", "FREE")
         self.set_setting("graceful_exit_until_epoch", str(now_epoch + grace_seconds))
-        now_iso = datetime.now().isoformat(timespec="seconds")
+        now_iso = now.isoformat(timespec="seconds")
         with self._lock, self._connect() as conn:
             conn.execute(
                 "INSERT INTO emergency_events (timestamp, event_type, reason, duration_sec) "
@@ -531,11 +535,17 @@ class CampDatabase:
                 (now_iso, reason, grace_seconds),
             )
 
+    def clear_safe_exit_latch(self) -> None:
+        self.set_setting("safe_exit_latched", "0")
+        self.set_setting("graceful_exit_until_epoch", "0")
+
     def set_graceful_exit_window(self, grace_seconds: int = 20) -> None:
         now_epoch = int(datetime.now().timestamp())
         self.set_setting("graceful_exit_until_epoch", str(now_epoch + grace_seconds))
 
     def is_graceful_exit_active(self) -> bool:
+        if self.get_setting("safe_exit_latched", "0") == "1":
+            return True
         try:
             until_ep = int(self.get_setting("graceful_exit_until_epoch", "0"))
             return int(datetime.now().timestamp()) <= until_ep

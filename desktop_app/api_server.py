@@ -289,10 +289,11 @@ class LocalNetworkServices:
             "api_port": self.api_port,
             "ips": get_local_lan_ips(),
             "camp_name": self.engine.profile.camp_name,
-            "mode": self.engine.mode,
-            "alarm_active": self.engine.alarm_active,
+            "mode": "FREE" if self.engine.safe_exit_releasing else self.engine.mode,
+            "safe_exit_released": self.engine.safe_exit_releasing,
+            "alarm_active": False if self.engine.safe_exit_releasing else self.engine.alarm_active,
             "selected_subject": self.engine.db.get_selected_subject(),
-            "block_end_epoch_ms": self.engine.block_end_epoch_ms,
+            "block_end_epoch_ms": 0 if self.engine.safe_exit_releasing else self.engine.block_end_epoch_ms,
             "camp_end_epoch_ms": int(self.engine.profile.camp_end_dt.timestamp() * 1000),
         }
         return json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -308,7 +309,7 @@ class LocalNetworkServices:
                         sock.sendto(data, (bcast, self.udp_port))
                     except Exception:
                         pass
-                time.sleep(2.5)
+                time.sleep(0.35 if self.engine.safe_exit_releasing else 2.5)
         finally:
             sock.close()
 

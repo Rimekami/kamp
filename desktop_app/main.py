@@ -106,6 +106,18 @@ def main() -> int:
         return 0
 
     db = CampDatabase()
+    today_iso = __import__("datetime").date.today().isoformat()
+    latched = db.get_setting("safe_exit_latched", "0") == "1"
+    latched_date = db.get_setting("safe_exit_latched_date", "")
+    if args.restored_by_watchdog and latched:
+        logger.info("Acil güvenli çıkış aktif olduğu için Watchdog yeniden başlatması iptal edildi.")
+        return 0
+    if args.autostart and latched and latched_date == today_iso:
+        logger.info("Bugün acil güvenli çıkış yapıldığı için otomatik başlangıç atlandı.")
+        return 0
+    if not args.restored_by_watchdog:
+        db.clear_safe_exit_latch()
+
     engine = CampEngine(db)
     net_services = LocalNetworkServices(
         engine, api_port=args.api_port, udp_port=args.udp_port
@@ -125,6 +137,13 @@ def main() -> int:
     app.setStyleSheet(build_global_stylesheet())
 
     def clean_shutdown() -> None:
+        if db.get_setting("safe_exit_latched", "0") == "1":
+            try:
+                wd_pid = int(db.get_setting("watchdog_pid", "0") or "0")
+                if wd_pid > 0 and psutil.pid_exists(wd_pid):
+                    psutil.Process(wd_pid).terminate()
+            except Exception:
+                pass
         net_services.stop()
         engine.stop()
         app.quit()

@@ -140,6 +140,7 @@ class CampEngine:
         self.pending_final_report: dict[str, Any] | None = None
         self.recent_killed_alert: str = ""
         self._recent_killed_alert_until: float = 0.0
+        self.safe_exit_releasing: bool = False
 
         self._prev_effective_mode: str = ""
         self._running = False
@@ -428,6 +429,39 @@ class CampEngine:
             self.spotify.on_break_started()
             return True, f"15 dakikalık Acil Durum Molası başlatıldı. Kalan: {remaining}/{self.profile.total_jokers}"
 
+    def begin_safe_exit_release(self, reason: str) -> float:
+        """
+        20 saniyelik Acil Güvenli Kurtarma tamamlandığında uygulamayı kapatmadan ÖNCE
+        telefon kilidini ve tüm tarayıcı eklentilerini FREE + block_end_epoch_ms=0 ile serbest bırakır.
+        """
+        with self._lock:
+            release_ep = time.time()
+            self.db.log_violation(
+                source="SAFE_EXIT",
+                category="EMERGENCY_FORCE_EXIT",
+                detail=f"20 sn basılı tutmalı acil kurtarma kullanıldı. Gerekçe: {reason}",
+                camp_date=self.active_camp_date,
+                block_index=self.active_block_index,
+            )
+            self.db.record_safe_exit(reason=reason, grace_seconds=3600)
+            self.safe_exit_releasing = True
+            self.is_test_simulation = False
+            self._test_mode = None
+            self.mode = "FREE"
+            self.sub_mode = "SAFE_EXIT_RELEASE"
+            self.status_label = "Acil Güvenli Kurtarma — Cihaz Kilitleri Açıldı"
+            self.active_slot_label = "Güvenli Kapanış"
+            self.remaining_seconds = 0
+            self.block_end_epoch_ms = 0
+            self.alarm_active = False
+            self.checkin_pending = False
+            self.checkin_paused = False
+            self.firefox_heartbeat_missing = False
+            self.sleep_warning_active = False
+            self.mandatory_sleep_countdown = -1
+            self.audio.stop_alarm()
+            return release_ep
+
     # --- Ana Saniyelik Döngü ---
 
     def tick(self) -> None:
@@ -436,6 +470,14 @@ class CampEngine:
         now_mono = time.monotonic()
 
         with self._lock:
+            if self.safe_exit_releasing:
+                self.mode = "FREE"
+                self.sub_mode = "SAFE_EXIT_RELEASE"
+                self.remaining_seconds = 0
+                self.block_end_epoch_ms = 0
+                self.alarm_active = False
+                return
+
             dt = max(0.0, min(5.0, now_mono - self._last_tick_mono))
             self._last_tick_mono = now_mono
 
@@ -1014,7 +1056,8 @@ class CampEngine:
                 "block_index": self.active_block_index,
                 "is_test_simulation": self.is_test_simulation,
                 "precamp_testing_allowed": self.is_precamp_testing_allowed(),
-                "alarm_active": self.alarm_active,
+                "alarm_active": False if self.safe_exit_releasing else self.alarm_active,
+                "safe_exit_released": self.safe_exit_releasing,
                 "alarm_mute_remaining_sec": self.audio.get_mute_remaining_seconds(),
                 "workstation_locked": is_workstation_locked(),
                 "block_paused": bool(self.checkin_paused or self.firefox_heartbeat_missing),
